@@ -5,6 +5,8 @@ from pandas.core.tools.datetimes import to_datetime
 
 from pandas.core.tools.numeric import to_numeric
 
+import os.path as path
+
 def verificar(archivo):
 
     encabezado_patron = ['Fecha/hora', 'TR1.', 'Activa (KWh)', 'TR1.E.Reactiva']
@@ -16,9 +18,9 @@ def verificar(archivo):
     
     archivo['Fecha/hora'] = archivo['Fecha/hora']+ " "+ archivo['TR1.']
 
-    #print (archivo['Fecha/hora'].values[0])
+   
     archivo['Fecha/hora'] = pd.to_datetime(archivo['Fecha/hora'], format ='%d/%m/%Y %H:%M:%S') 
-    #print (archivo['Fecha/hora'].values[0])
+    
     
     # verificar incremento 
     incremento = (archivo['Fecha/hora'].values[0]-archivo['Fecha/hora'].values[1]).astype('timedelta64[m]')
@@ -49,8 +51,11 @@ def verificar(archivo):
     
 
 def abrir(nombre ):
-    archivo = pd.read_csv(nombre)
-   
+
+    if path.exists(nombre):
+        archivo = pd.read_csv(nombre)
+    else: 
+        raise ValueError("El archivo que intenta abrir no existe")   
     piv =verificar(archivo)
    
     if type(piv) == 'str': 

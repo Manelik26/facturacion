@@ -3,11 +3,20 @@ import pandas as pd
 import json
 from Modules import cargar_tarifas, verificar_archivo, Procesar_archivo
 from openpyxl import load_workbook
+import emoji
+import os.path as path
+
 
 def run():
+    class bcolors:
+        OK = '\033[92m' #GREEN
+        WARNING = '\033[93m' #YELLOW
+        FAIL = '\033[91m' #RED
+        RESET = '\033[0m' #RESET COLOR
+
     nombre=input("Introduce el nombre del archivo de consumos a procesar:  ")
     print('\n\n')
-    print("El archivo esta siendo procesado ...")
+    print(emoji.emojize(f":hourglass_not_done: {bcolors.WARNING}El archivo esta siendo procesado ...{bcolors.RESET}"))
     try: 
         archivo = verificar_archivo.abrir(nombre)
         periodo = archivo[1]
@@ -29,11 +38,26 @@ def run():
         intermedia_final=archivo[intermedia]
         punta= archivo['Periodos']=='punta'
         punta_final= archivo[punta]
+       
+        
+        # Guardado de documento final
 
+        #TODO verificar si el archivo existe
+        
+        nombre_procesado= nombre[0:len(nombre)-4]+'_procesado.xlsx'
 
-        archivo.to_excel('mydata.xlsx', "Datos")
-        book = load_workbook('mydata.xlsx')
-        writer = pd.ExcelWriter('mydata.xlsx', engine='openpyxl')
+        if path.exists(nombre_procesado):
+            sel = input(emoji.emojize(f":warning: {bcolors.WARNING}El nombre del archivo ya existe desea sobreescribirlo [S/N] : {bcolors.RESET} " ))
+           
+            
+            if not  (sel =='S' or sel == 's'):
+
+                raise ValueError("Archivo no guardado")
+        
+
+        archivo.to_excel(nombre_procesado, "Datos")
+        book = load_workbook(nombre_procesado)
+        writer = pd.ExcelWriter(nombre_procesado, engine='openpyxl')
         writer.book = book
 
         writer.sheets = dict((ws.title, ws) for ws in book.worksheets)
@@ -47,7 +71,7 @@ def run():
 
         dm_total = Procesar_archivo.dem_max(archivo)
 
-
+        dm_total.to_excel(writer,'Resumen total')
         dm_base.to_excel(writer,'Resumen Base')
         dm_inter.to_excel(writer,'Resumen Intermedia')
         dm_punta.to_excel(writer,'Resumen punta')
@@ -55,22 +79,28 @@ def run():
         writer.save()
 
         print('\n\n')
-        print("Archivo procesado correctamente")
-        print("Archivo guardado correctamente")
-        print("Todo ocurrio con normalidad")
-
-
-                   
+        print(emoji.emojize(f':check_mark_button: {bcolors.OK} Archivo procesado correctamente {bcolors.RESET} '))
+        print(emoji.emojize(f':check_mark_button: {bcolors.OK} Archivo guardado correctamente {bcolors.RESET}'))
+        print(emoji.emojize(f':check_mark_button: {bcolors.OK} Terminado con normalidad {bcolors.RESET}'))
+        print('\n\n')
+        
     except Exception as e :
-        print("Algo ha salido mal al procesar el archivo")
-        print(e)
+        print('\n\n')
+        print(emoji.emojize(f":cross_mark: {bcolors.FAIL}Algo ha salido mal al procesar el archivo...{bcolors.RESET}"))
+        print(emoji.emojize(f":cross_mark: {bcolors.FAIL}{e}{bcolors.RESET}"))
+        print('\n\n')
 
 
 if __name__ =='__main__':
+    class bcolors:
+        OK = '\033[92m' #GREEN
+        WARNING = '\033[93m' #YELLOW
+        FAIL = '\033[91m' #RED
+        RESET = '\033[0m' #RESET COLOR
     print('\n\n')
-    print("*******************************************************************************")
-    print("**                  Ejecutable de facturacion a corrugados                   **")
-    print("*******************************************************************************")
+    print(f"{bcolors.OK}*******************************************************************************{bcolors.RESET}")
+    print(f"{bcolors.OK}**                  Ejecutable de facturacion a corrugados                   **{bcolors.RESET}")
+    print(f"{bcolors.OK}*******************************************************************************{bcolors.RESET}")
     print('\n\n')
     run()
 
